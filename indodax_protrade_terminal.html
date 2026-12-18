@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indodax ProTrade Terminal — Multi-Chart & OBS Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b0e11;
+      --bg-panel: #131722;
+      --bg-card: #181c27;
+      --bg-hover: #1e222d;
+      --border-col: #2a2e39;
+      --text-main: #d1d4dc;
+      --text-muted: #787b86;
+    }
+    html:not(.dark) {
+      --bg-main: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border-col: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .panel-bg { background-color: var(--bg-panel); }
+    .card-bg { background-color: var(--bg-card); }
+    .border-theme { border-color: var(--border-col); }
+    .text-muted-theme { color: var(--text-muted); }
+
+    /* Mode Handphone 9:16 */
+    body.phone-mode {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #05070a;
+    }
+    body.phone-mode #app-shell {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: 100vh;
+      max-height: 100vh;
+      border-left: 2px solid #334155;
+      border-right: 2px solid #334155;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+    .slot-active {
+      outline: 2px solid #3b82f6;
+      outline-offset: -2px;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+  </style>
+</head>
+<body class="select-none">
+  <div id="app-shell" class="flex flex-col h-screen w-full overflow-hidden">
+    <!-- Top Header -->
+    <header class="panel-bg border-b border-theme px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-toggle-pairs" class="px-2 py-1 text-xs font-semibold rounded bg-blue-600 hover:bg-blue-500 text-white transition">
+          Pair ▾
+        </button>
+        <div class="flex items-baseline gap-1.5">
+          <span id="active-pair-label" class="font-bold text-sm tracking-tight">BTC/IDR</span>
+          <span id="active-price-label" class="font-mono text-sm font-semibold text-emerald-400">-</span>
+          <span id="active-change-label" class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">0.00%</span>
+        </div>
+        <div class="hidden md:flex items-center gap-3 text-[11px] text-muted-theme font-mono pl-2 border-l border-theme">
+          <span>24h H: <strong id="stat-high" class="text-main">-</strong></span>
+          <span>24h L: <strong id="stat-low" class="text-main">-</strong></span>
+          <span>Vol: <strong id="stat-vol" class="text-main">-</strong></span>
+          <span>Spread: <strong id="stat-spread" class="text-main">-</strong></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span id="conn-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          AUTO 5s
+        </span>
+        <button id="btn-mode-api" class="px-2 py-1 text-[11px] rounded border border-theme card-bg hover:opacity-80">
+          Mode: Auto
+        </button>
+        <button id="btn-alert-toggle" class="px-2 py-1 text-[11px] rounded border border-amber-500/40 bg-amber-500/10 text-amber-400">
+          Alert: ON
+        </button>
+        <button id="btn-phone-mode" class="px-2 py-1 text-[11px] rounded border border-theme card-bg hover:opacity-80" title="Mode Handphone 9:16">
+          9:16
+        </button>
+        <button id="btn-theme-toggle" class="px-2 py-1 text-[11px] rounded border border-theme card-bg hover:opacity-80">
+          Terang/Gelap
+        </button>
+        <button id="btn-fullscreen" class="px-2 py-1 text-[11px] rounded border border-theme card-bg hover:opacity-80">
+          Full
+        </button>
+        <button id="btn-obs-modal" class="px-2.5 py-1 text-[11px] font-semibold rounded bg-rose-600 hover:bg-rose-500 text-white">
+          ● OBS Live
+        </button>
+      </div>
+    </header>
+
+    <!-- Chart Toolbar -->
+    <div class="panel-bg border-b border-theme px-2.5 py-1 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div class="flex items-center gap-1 flex-wrap">
+        <span class="text-[11px] text-muted-theme mr-1">Layout:</span>
+        <button id="btn-layout-1" class="px-2 py-0.5 rounded border border-theme font-mono">1</button>
+        <button id="btn-layout-4" class="px-2 py-0.5 rounded bg-blue-600 text-white font-mono font-semibold">4</button>
+
+        <span class="text-[11px] text-muted-theme ml-2 mr-1">TF:</span>
+        <div id="tf-group" class="flex items-center gap-0.5">
+          <button data-tf="1" class="tf-btn px-1.5 py-0.5 rounded border border-theme font-mono text-[11px]">1m</button>
+          <button data-tf="15" class="tf-btn px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono text-[11px]">15m</button>
+          <button data-tf="60" class="tf-btn px-1.5 py-0.5 rounded border border-theme font-mono text-[11px]">1H</button>
+          <button data-tf="240" class="tf-btn px-1.5 py-0.5 rounded border border-theme font-mono text-[11px]">4H</button>
+          <button data-tf="1D" class="tf-btn px-1.5 py-0.5 rounded border border-theme font-mono text-[11px]">1D</button>
+        </div>
+
+        <button id="btn-ma7" class="ml-2 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-mono">MA7</button>
+        <button id="btn-ma25" class="px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 text-[11px] font-mono">MA25</button>
+        <button id="btn-reset-zoom" class="px-2 py-0.5 rounded border border-theme card-bg text-[11px]">Reset</button>
+        <button id="btn-refresh-now" class="px-2 py-0.5 rounded border border-theme card-bg text-[11px]">Refresh</button>
+      </div>
+
+      <div id="active-strategy-banner" class="flex items-center gap-2 text-[11px] font-mono">
+        <span class="text-muted-theme">Scalp 3-Lapis (MA7/MA25 + Vol SMA9 + RSI14):</span>
+        <span id="active-signal-pill" class="px-2 py-0.5 rounded font-bold bg-slate-700 text-slate-200">WAIT</span>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="relative flex flex-1 min-h-0 overflow-hidden">
+      <!-- Toggleable Pair Sidebar -->
+      <aside id="pair-sidebar" class="hidden w-56 panel-bg border-r border-theme flex flex-col shrink-0 z-10">
+        <div class="p-2 border-b border-theme">
+          <input id="pair-search" type="text" placeholder="Cari pair (BTC, DOGE, PEPE)..." class="w-full px-2 py-1 text-xs rounded card-bg border border-theme focus:outline-none focus:border-blue-500" />
+        </div>
+        <div id="pair-list" class="flex-1 overflow-y-auto custom-scroll divide-y divide-slate-800/40 text-xs"></div>
+      </aside>
+
+      <!-- Multi-Chart Grid Container (Fits 4 charts in 1 screen without scroll) -->
+      <main id="charts-grid" class="flex-1 grid grid-cols-2 grid-rows-2 gap-1 p-1 min-h-0 overflow-hidden">
+        <!-- Slot 0 -->
+        <section data-slot="0" class="chart-slot slot-active card-bg border border-theme rounded flex flex-col min-h-0 overflow-hidden">
+          <div class="px-2 py-0.5 border-b border-theme flex items-center justify-between gap-1 text-[11px] shrink-0">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="slot-pair font-bold font-mono">BTC/IDR</span>
+              <span class="slot-tf px-1 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">15m</span>
+              <span class="slot-price font-mono font-semibold text-emerald-400">-</span>
+            </div>
+            <span class="slot-signal px-1.5 py-0.2 rounded font-mono text-[10px] font-bold bg-slate-700 text-slate-200">WAIT</span>
+          </div>
+          <div class="slot-legend px-2 py-0.5 text-[10px] font-mono text-muted-theme flex flex-wrap gap-2 shrink-0">
+            <span class="leg-ma7 text-amber-400">MA7:-</span>
+            <span class="leg-ma25 text-fuchsia-400">MA25:-</span>
+            <span class="leg-vwap text-cyan-400">VWAP:-</span>
+            <span class="leg-vol text-sky-300">Vol:-</span>
+            <span class="leg-rsi text-purple-300">RSI14:-</span>
+          </div>
+          <div class="slot-chart flex-1 min-h-0 w-full"></div>
+        </section>
+
+        <!-- Slot 1 -->
+        <section data-slot="1" class="chart-slot card-bg border border-theme rounded flex flex-col min-h-0 overflow-hidden">
+          <div class="px-2 py-0.5 border-b border-theme flex items-center justify-between gap-1 text-[11px] shrink-0">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="slot-pair font-bold font-mono">ETH/IDR</span>
+              <span class="slot-tf px-1 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">15m</span>
+              <span class="slot-price font-mono font-semibold text-emerald-400">-</span>
+            </div>
+            <span class="slot-signal px-1.5 py-0.2 rounded font-mono text-[10px] font-bold bg-slate-700 text-slate-200">WAIT</span>
+          </div>
+          <div class="slot-legend px-2 py-0.5 text-[10px] font-mono text-muted-theme flex flex-wrap gap-2 shrink-0">
+            <span class="leg-ma7 text-amber-400">MA7:-</span>
+            <span class="leg-ma25 text-fuchsia-400">MA25:-</span>
+            <span class="leg-vwap text-cyan-400">VWAP:-</span>
+            <span class="leg-vol text-sky-300">Vol:-</span>
+            <span class="leg-rsi text-purple-300">RSI14:-</span>
+          </div>
+          <div class="slot-chart flex-1 min-h-0 w-full"></div>
+        </section>
+
+        <!-- Slot 2 (Default DOGE/IDR) -->
+        <section data-slot="2" class="chart-slot card-bg border border-theme rounded flex flex-col min-h-0 overflow-hidden">
+          <div class="px-2 py-0.5 border-b border-theme flex items-center justify-between gap-1 text-[11px] shrink-0">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="slot-pair font-bold font-mono">DOGE/IDR</span>
+              <span class="slot-tf px-1 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">15m</span>
+              <span class="slot-price font-mono font-semibold text-emerald-400">-</span>
+            </div>
+            <span class="slot-signal px-1.5 py-0.2 rounded font-mono text-[10px] font-bold bg-slate-700 text-slate-200">WAIT</span>
+          </div>
+          <div class="slot-legend px-2 py-0.5 text-[10px] font-mono text-muted-theme flex flex-wrap gap-2 shrink-0">
+            <span class="leg-ma7 text-amber-400">MA7:-</span>
+            <span class="leg-ma25 text-fuchsia-400">MA25:-</span>
+            <span class="leg-vwap text-cyan-400">VWAP:-</span>
+            <span class="leg-vol text-sky-300">Vol:-</span>
+            <span class="leg-rsi text-purple-300">RSI14:-</span>
+          </div>
+          <div class="slot-chart flex-1 min-h-0 w-full"></div>
+        </section>
+
+        <!-- Slot 3 -->
+        <section data-slot="3" class="chart-slot card-bg border border-theme rounded flex flex-col min-h-0 overflow-hidden">
+          <div class="px-2 py-0.5 border-b border-theme flex items-center justify-between gap-1 text-[11px] shrink-0">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="slot-pair font-bold font-mono">PEPE/IDR</span>
+              <span class="slot-tf px-1 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">15m</span>
+              <span class="slot-price font-mono font-semibold text-emerald-400">-</span>
+            </div>
+            <span class="slot-signal px-1.5 py-0.2 rounded font-mono text-[10px] font-bold bg-slate-700 text-slate-200">WAIT</span>
+          </div>
+          <div class="slot-legend px-2 py-0.5 text-[10px] font-mono text-muted-theme flex flex-wrap gap-2 shrink-0">
+            <span class="leg-ma7 text-amber-400">MA7:-</span>
+            <span class="leg-ma25 text-fuchsia-400">MA25:-</span>
+            <span class="leg-vwap text-cyan-400">VWAP:-</span>
+            <span class="leg-vol text-sky-300">Vol:-</span>
+            <span class="leg-rsi text-purple-300">RSI14:-</span>
+          </div>
+          <div class="slot-chart flex-1 min-h-0 w-full"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-3 right-3 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- OBS Live Modal -->
+    <div id="obs-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="panel-bg border border-theme rounded-lg w-full max-w-md p-4 space-y-3 text-xs shadow-2xl">
+        <div class="flex items-center justify-between border-b border-theme pb-2">
+          <h2 class="font-bold text-sm">Studio Live Stream (OBS Mode)</h2>
+          <button id="btn-close-obs" class="text-muted-theme hover:text-white px-1.5">✕</button>
+        </div>
+        <div>
+          <label class="block text-muted-theme mb-1">Preset Platform</label>
+          <select id="obs-preset" class="w-full px-2 py-1.5 rounded card-bg border border-theme">
+            <option value="custom">Custom RTMP/RTMPS</option>
+            <option value="youtube">YouTube Live (rtmps://a.rtmps.youtube.com/live2)</option>
+            <option value="facebook">Facebook Live (rtmps://live-api-s.facebook.com:443/rtmp/)</option>
+            <option value="tiktok">TikTok Live (Custom URL)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-muted-theme mb-1">Relay WebSocket URL (VM / Server)</label>
+          <input id="obs-ws-url" type="text" value="ws://localhost:3001" class="w-full px-2 py-1.5 rounded card-bg border border-theme font-mono" />
+        </div>
+        <div>
+          <label class="block text-muted-theme mb-1">Server RTMP / RTMPS URL</label>
+          <input id="obs-rtmp-url" type="text" placeholder="rtmps://a.rtmps.youtube.com/live2" class="w-full px-2 py-1.5 rounded card-bg border border-theme font-mono" />
+        </div>
+        <div>
+          <label class="block text-muted-theme mb-1">Stream Key</label>
+          <div class="flex gap-1">
+            <input id="obs-stream-key" type="password" placeholder="Tempel Stream Key di sini..." class="flex-1 px-2 py-1.5 rounded card-bg border border-theme font-mono" />
+            <button id="btn-toggle-key" type="button" class="px-2 rounded border border-theme card-bg">👁</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-muted-theme mb-1">FPS</label>
+            <select id="obs-fps" class="w-full px-2 py-1.5 rounded card-bg border border-theme font-mono">
+              <option value="30" selected>30 FPS</option>
+              <option value="60">60 FPS</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-muted-theme mb-1">Bitrate</label>
+            <select id="obs-bitrate" class="w-full px-2 py-1.5 rounded card-bg border border-theme font-mono">
+              <option value="2000k">2000k (9:16 Hemat)</option>
+              <option value="3500k" selected>3500k (HD)</option>
+              <option value="5000k">5000k (High)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-theme">
+          <span id="obs-status-text" class="font-mono text-[11px] text-muted-theme">Status: Offline</span>
+          <div class="flex gap-2">
+            <button id="btn-start-live" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Mulai Live</button>
+            <button id="btn-stop-live" class="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-semibold hidden">Stop Live</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      layoutMode: 4,
+      activeSlot: 0,
+      timeframe: '15',
+      showMA7: true,
+      showMA25: true,
+      apiMode: 'auto', // 'auto' | 'sim'
+      alertsEnabled: true,
+      phoneMode: false,
+      darkMode: true,
+      pairs: [
+        { id: 'btcidr', symbol: 'BTC/IDR', tvSymbol: 'BTCIDR', price: 1450000000, change: 1.45, high: 1468000000, low: 1425000000, vol: 95400000000 },
+        { id: 'ethidr', symbol: 'ETH/IDR', tvSymbol: 'ETHIDR', price: 52500000, change: -0.82, high: 53400000, low: 51800000, vol: 48200000000 },
+        { id: 'dogeidr', symbol: 'DOGE/IDR', tvSymbol: 'DOGEIDR', price: 5420, change: 3.18, high: 5590, low: 5150, vol: 37900000000 },
+        { id: 'pepeidr', symbol: 'PEPE/IDR', tvSymbol: 'PEPEIDR', price: 0.31, change: 4.65, high: 0.33, low: 0.29, vol: 61500000000 },
+        { id: 'solidr', symbol: 'SOL/IDR', tvSymbol: 'SOLIDR', price: 3250000, change: 2.10, high: 3320000, low: 3160000, vol: 29400000000 },
+        { id: 'xrpddr', symbol: 'XRP/IDR', tvSymbol: 'XRPIDR', price: 38200, change: 0.94, high: 38900, low: 37400, vol: 21800000000 }
+      ],
+      slots: [
+        { pair: null, tf: '15', candles: [], chartObj: null, lastAlertKey: '' },
+        { pair: null, tf: '15', candles: [], chartObj: null, lastAlertKey: '' },
+        { pair: null, tf: '15', candles: [], chartObj: null, lastAlertKey: '' },
+        { pair: null, tf: '15', candles: [], chartObj: null, lastAlertKey: '' }
+      ]
+    };
+
+    state.slots[0].pair = state.pairs[0]; // BTC/IDR
+    state.slots[1].pair = state.pairs[1]; // ETH/IDR
+    state.slots[2].pair = state.pairs[2]; // DOGE/IDR (default)
+    state.slots[3].pair = state.pairs[3]; // PEPE/IDR
+
+    function formatPrice(val) {
+      if (val == null || Number.isNaN(val)) return '-';
+      if (val >= 1000) return Math.round(val).toLocaleString('id-ID');
+      if (val >= 1) return Number(val).toFixed(2);
+      return Number(val).toFixed(4);
+    }
+
+    function formatCompactIdr(val) {
+      if (!val || Number.isNaN(val)) return '-';
+      if (val >= 1e9) return 'Rp ' + (val / 1e9).toFixed(2) + 'M';
+      if (val >= 1e6) return 'Rp ' + (val / 1e6).toFixed(1) + 'Jt';
+      return 'Rp ' + Math.round(val).toLocaleString('id-ID');
+    }
+
+    function showToast(title, body, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colorMap = {
+        buy: 'border-emerald-500 bg-emerald-950/90 text-emerald-200',
+        sell: 'border-rose-500 bg-rose-950/90 text-rose-200',
+        info: 'border-blue-500 bg-slate-900/95 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border-l-4 rounded px-3 py-2 text-xs shadow-xl ${colorMap[type] || colorMap.info}`;
+      el.innerHTML = `<div class="font-bold">${title}</div><div class="text-[11px] opacity-90 mt-0.5">${body}</div>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 5500);
+    }
+
+    function triggerBrowserNotification(title, body) {
+      if (!state.alertsEnabled) return;
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (_) {}
+      }
+    }
+
+    function calcSMA(values, period) {
+      const res = new Array(values.length).fill(null);
+      let sum = 0;
+      for (let i = 0; i < values.length; i++) {
+        sum += values[i];
+        if (i >= period) sum -= values[i - period];
+        if (i >= period - 1) res[i] = sum / period;
+      }
+      return res;
+    }
+
+    function calcRSI(closes, period = 14) {
+      const res = new Array(closes.length).fill(null);
+      if (closes.length <= period) return res;
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff >= 0) gains += diff; else losses += Math.abs(diff);
+      }
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      res[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      for (let i = period + 1; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        const gain = diff > 0 ? diff : 0;
+        const loss = diff < 0 ? Math.abs(diff) : 0;
+        avgGain = (avgGain * (period - 1) + gain) / period;
+        avgLoss = (avgLoss * (period - 1) + loss) / period;
+        res[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      }
+      return res;
+    }
+
+    function calcVWAP(candles) {
+      let cumPV = 0, cumVol = 0;
+      return candles.map((c) => {
+        const typical = (c.high + c.low + c.close) / 3;
+        const v = c.volume || 1;
+        cumPV += typical * v;
+        cumVol += v;
+        return cumVol > 0 ? cumPV / cumVol : c.close;
+      });
+    }
+
+    function evaluateScalpSignal(slot) {
+      const cList = slot.candles;
+      if (!cList || cList.length < 26) {
+        return { label: 'WAIT', type: 'info', ma7: null, ma25: null, vwap: null, volSma9: null, rsi14: null, reason: 'Data kurang' };
+      }
+      const closes = cList.map(c => c.close);
+      const vols = cList.map(c => c.volume || 0);
+      const ma7Arr = calcSMA(closes, 7);
+      const ma25Arr = calcSMA(closes, 25);
+      const volSma9Arr = calcSMA(vols, 9);
+      const rsiArr = calcRSI(closes, 14);
+      const vwapArr = calcVWAP(cList);
+
+      const idx = cList.length - 1;
+      const last = cList[idx];
+      const prev = cList[idx - 1];
+      const ma7 = ma7Arr[idx];
+      const ma25 = ma25Arr[idx];
+      const volSma9 = volSma9Arr[idx] || 1;
+      const rsi14 = rsiArr[idx];
+      const vwap = vwapArr[idx];
+
+      const volHigh = last.volume > volSma9;
+      const volWeak = last.volume < volSma9;
+      const healthyRsi = rsi14 != null && rsi14 >= 38 && rsi14 <= 58;
+      const overbought = rsi14 != null && rsi14 > 70;
+      const nearMaPullback = ma7 && ma25 && Math.abs(last.close - ma7) / ma7 < 0.012 && last.close >= ma25 * 0.992;
+      const uptrendStructure = ma7 && ma25 && ma7 >= ma25 * 0.995;
+
+      let label = 'WAIT';
+      let type = 'info';
+      let reason = 'Konsolidasi / No-Trade Zone';
+
+      if (ma25 && last.close < ma25 * 0.985 && volHigh) {
+        label = 'CUT LOSS';
+        type = 'sell';
+        reason = 'Jebol bawah MA25 + volume jual besar';
+      } else if (overbought || (last.close > prev.close && volWeak && rsi14 > 62) || (ma7 && last.close < ma7 && prev.close >= ma7)) {
+        label = 'SELL / EXIT';
+        type = 'sell';
+        reason = overbought ? `RSI14 overbought (${rsi14.toFixed(1)})` : (volWeak ? 'Naik tapi volume < Vol SMA9' : 'Tembus di bawah MA7');
+      } else if (uptrendStructure && nearMaPullback && volHigh && healthyRsi) {
+        label = 'BUY';
+        type = 'buy';
+        reason = `Pullback sehat MA7/MA25 + Vol > SMA9 + RSI14 (${rsi14.toFixed(1)})`;
+      }
+
+      const alertKey = `${slot.pair.symbol}-${last.time}-${label}`;
+      if ((label === 'BUY' || label === 'SELL / EXIT' || label === 'CUT LOSS') && slot.lastAlertKey !== alertKey) {
+        slot.lastAlertKey = alertKey;
+        const msg = `${slot.pair.symbol} (${slot.tf}m) @ ${formatPrice(last.close)} — ${reason}`;
+        showToast(`Sinyal ${label}: ${slot.pair.symbol}`, msg, type);
+        triggerBrowserNotification(`Sinyal ${label} — ${slot.pair.symbol}`, msg);
+      }
+
+      return { label, type, ma7, ma25, vwap, volSma9, rsi14, reason };
+    }
+
+    function generateSimulatedCandles(basePrice, count = 120, tf = '15') {
+      const tfSecMap = { '1': 60, '15': 900, '60': 3600, '240': 14400, '1D': 86400 };
+      const stepSec = tfSecMap[tf] || 900;
+      const nowSec = Math.floor(Date.now() / 1000);
+      let price = basePrice * 0.96;
+      const out = [];
+
+      for (let i = count; i > 0; i--) {
+        const t = nowSec - i * stepSec;
+        const wave = Math.sin(i / 6) * 0.008 + (Math.random() - 0.48) * 0.014;
+        const open = price;
+        const close = Math.max(open * (1 + wave), basePrice * 0.5);
+        const high = Math.max(open, close) * (1 + Math.random() * 0.006);
+        const low = Math.min(open, close) * (1 - Math.random() * 0.006);
+        const volume = Math.round((800 + Math.random() * 2500) * (Math.abs(wave) > 0.01 ? 1.5 : 0.8));
+        out.push({ time: t, open, high, low, close, volume });
+        price = close;
+      }
+      return out;
+    }
+
+    async function fetchIndodaxJson(url) {
+      if (state.apiMode === 'sim') throw new Error('Simulasi aktif');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (e) {
+        clearTimeout(timer);
+        const proxied = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+        const res2 = await fetch(proxied);
+        if (!res2.ok) throw e;
+        return await res2.json();
+      }
+    }
+
+    function createChartInstance(slotIndex) {
+      const slotEl = document.querySelector(`.chart-slot[data-slot="${slotIndex}"]`);
+      const container = slotEl.querySelector('.slot-chart');
+      const chart = LightweightCharts.createChart(container, {
+        autoSize: true,
+        layout: {
+          background: { color: state.darkMode ? '#181c27' : '#f8fafc' },
+          textColor: state.darkMode ? '#9ca3af' : '#334155'
+        },
+        grid: {
+          vertLines: { color: state.darkMode ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.08)' },
+          horzLines: { color: state.darkMode ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.08)' }
+        },
+        rightPriceScale: { borderColor: state.darkMode ? '#334155' : '#cbd5e1' },
+        timeScale: { borderColor: state.darkMode ? '#334155' : '#cbd5e1', timeVisible: true }
+      });
+
+      const candleSeries = chart.addCandlestickSeries({
+        upColor: '#10b981',
+        downColor: '#ef4444',
+        borderDownColor: '#ef4444',
+        borderUpColor: '#10b981',
+        wickDownColor: '#ef4444',
+        wickUpColor: '#10b981'
+      });
+
+      const ma7Series = chart.addLineSeries({ color: '#fbbf24', lineWidth: 1.5, priceLineVisible: false });
+      const ma25Series = chart.addLineSeries({ color: '#e879f9', lineWidth: 1.5, priceLineVisible: false });
+
+      chart.subscribeCrosshairMove((param) => {
+        if (!param.time) return;
+        const c = param.seriesData.get(candleSeries);
+        if (c) {
+          slotEl.querySelector('.slot-price').textContent = formatPrice(c.close);
+        }
+      });
+
+      return { chart, candleSeries, ma7Series, ma25Series };
+    }
+
+    async function loadCandlesForSlot(slotIndex, silent = false) {
+      const slot = state.slots[slotIndex];
+      const slotEl = document.querySelector(`.chart-slot[data-slot="${slotIndex}"]`);
+      if (!slot.chartObj) {
+        slot.chartObj = createChartInstance(slotIndex);
+      }
+
+      let candles = [];
+      try {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const fromSec = nowSec - 86400 * 5;
+        const url = `https://indodax.com/tradingview/history_v2?symbol=${slot.pair.tvSymbol}&tf=${slot.tf}&from=${fromSec}&to=${nowSec}`;
+        const raw = await fetchIndodaxJson(url);
+        if (Array.isArray(raw) && raw.length > 10) {
+          candles = raw.slice(-150).map(item => ({
+            time: Number(item.Time),
+            open: Number(item.Open),
+            high: Number(item.High),
+            low: Number(item.Low),
+            close: Number(item.Close),
+            volume: Number(item.Volume || 0)
+          }));
+        } else {
+          throw new Error('Empty candles');
+        }
+      } catch (_) {
+        candles = generateSimulatedCandles(slot.pair.price, 120, slot.tf);
+      }
+
+      slot.candles = candles;
+      const lastCandle = candles[candles.length - 1];
+      slot.pair.price = lastCandle.close;
+
+      const closes = candles.map(c => c.close);
+      const ma7Arr = calcSMA(closes, 7);
+      const ma25Arr = calcSMA(closes, 25);
+
+      slot.chartObj.candleSeries.setData(candles.map(c => ({
+        time: c.time, open: c.open, high: c.high, low: c.low, close: c.close
+      })));
+
+      slot.chartObj.ma7Series.setData(
+        state.showMA7
+          ? candles.map((c, idx) => ma7Arr[idx] != null ? { time: c.time, value: ma7Arr[idx] } : null).filter(Boolean)
+          : []
+      );
+      slot.chartObj.ma25Series.setData(
+        state.showMA25
+          ? candles.map((c, idx) => ma25Arr[idx] != null ? { time: c.time, value: ma25Arr[idx] } : null).filter(Boolean)
+          : []
+      );
+
+      const sig = evaluateScalpSignal(slot);
+      slotEl.querySelector('.slot-pair').textContent = slot.pair.symbol;
+      slotEl.querySelector('.slot-tf').textContent = slot.tf + 'm';
+      slotEl.querySelector('.slot-price').textContent = formatPrice(lastCandle.close);
+
+      const badge = slotEl.querySelector('.slot-signal');
+      badge.textContent = sig.label;
+      badge.className = 'slot-signal px-1.5 py-0.2 rounded font-mono text-[10px] font-bold ' + (
+        sig.type === 'buy'
+          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : sig.type === 'sell'
+          ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          : 'bg-slate-700 text-slate-300'
+      );
+
+      slotEl.querySelector('.leg-ma7').textContent = `MA7:${sig.ma7 ? formatPrice(sig.ma7) : '-'}`;
+      slotEl.querySelector('.leg-ma25').textContent = `MA25:${sig.ma25 ? formatPrice(sig.ma25) : '-'}`;
+      slotEl.querySelector('.leg-vwap').textContent = `VWAP:${sig.vwap ? formatPrice(sig.vwap) : '-'}`;
+      slotEl.querySelector('.leg-vol').textContent = `Vol:${Math.round(lastCandle.volume)}`;
+      slotEl.querySelector('.leg-rsi').textContent = `RSI14:${sig.rsi14 != null ? sig.rsi14.toFixed(1) : '-'}`;
+
+      if (slotIndex === state.activeSlot) {
+        updateActiveHeader(slot, sig);
+      }
+    }
+
+    function updateActiveHeader(slot, sig) {
+      document.getElementById('active-pair-label').textContent = slot.pair.symbol;
+      document.getElementById('active-price-label').textContent = formatPrice(slot.pair.price);
+      const chg = slot.pair.change || 0;
+      const chgEl = document.getElementById('active-change-label');
+      chgEl.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+      chgEl.className = `text-xs font-mono px-1.5 py-0.5 rounded ${chg >= 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`;
+
+      document.getElementById('stat-high').textContent = formatPrice(slot.pair.high);
+      document.getElementById('stat-low').textContent = formatPrice(slot.pair.low);
+      document.getElementById('stat-vol').textContent = formatCompactIdr(slot.pair.vol);
+      const spread = slot.pair.price * 0.0012;
+      document.getElementById('stat-spread').textContent = formatPrice(spread);
+
+      const pill = document.getElementById('active-signal-pill');
+      pill.textContent = `${sig.label} (${sig.reason})`;
+      pill.className = 'px-2 py-0.5 rounded font-bold ' + (
+        sig.type === 'buy'
+          ? 'bg-emerald-600 text-white'
+          : sig.type === 'sell'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-700 text-slate-200'
+      );
+    }
+
+    function resizeAllCharts() {
+      state.slots.forEach((s) => {
+        if (!s.chartObj) return;
+        const slotEl = document.querySelector(`.chart-slot[data-slot="${state.slots.indexOf(s)}"]`);
+        const chartDiv = slotEl.querySelector('.slot-chart');
+        const w = chartDiv.clientWidth;
+        const h = chartDiv.clientHeight;
+        if (w > 0 && h > 0) {
+          s.chartObj.chart.applyOptions({ width: w, height: h });
+        }
+      });
+    }
+
+    function setLayoutMode(mode) {
+      state.layoutMode = mode;
+      const grid = document.getElementById('charts-grid');
+      const slotSections = document.querySelectorAll('.chart-slot');
+      document.getElementById('btn-layout-1').className = mode === 1
+        ? 'px-2 py-0.5 rounded bg-blue-600 text-white font-mono font-semibold'
+        : 'px-2 py-0.5 rounded border border-theme font-mono';
+      document.getElementById('btn-layout-4').className = mode === 4
+        ? 'px-2 py-0.5 rounded bg-blue-600 text-white font-mono font-semibold'
+        : 'px-2 py-0.5 rounded border border-theme font-mono';
+
+      if (mode === 1) {
+        grid.className = 'flex-1 grid grid-cols-1 grid-rows-1 gap-1 p-1 min-h-0 overflow-hidden';
+        slotSections.forEach((el, idx) => {
+          el.classList.toggle('hidden', idx !== state.activeSlot);
+        });
+      } else {
+        grid.className = 'flex-1 grid grid-cols-2 grid-rows-2 gap-1 p-1 min-h-0 overflow-hidden';
+        slotSections.forEach((el) => el.classList.remove('hidden'));
+      }
+      setTimeout(resizeAllCharts, 40);
+    }
+
+    function setActiveSlot(idx) {
+      state.activeSlot = idx;
+      document.querySelectorAll('.chart-slot').forEach((el, i) => {
+        el.classList.toggle('slot-active', i === idx);
+      });
+      if (state.layoutMode === 1) setLayoutMode(1);
+      const slot = state.slots[idx];
+      if (slot && slot.candles.length) {
+        updateActiveHeader(slot, evaluateScalpSignal(slot));
+      }
+    }
+
+    function renderPairList(filter = '') {
+      const listEl = document.getElementById('pair-list');
+      const q = filter.trim().toLowerCase();
+      const filtered = state.pairs.filter(p => p.symbol.toLowerCase().includes(q));
+      listEl.innerHTML = filtered.map(p => `
+        <button data-pair-id="${p.id}" class="pair-item w-full px-2.5 py-2 flex items-center justify-between hover:opacity-80 text-left">
+          <div>
+            <div class="font-bold font-mono">${p.symbol}</div>
+            <div class="text-[10px] text-muted-theme font-mono">${formatPrice(p.price)}</div>
+          </div>
+          <span class="text-[11px] font-mono ${p.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+            ${p.change >= 0 ? '+' : ''}${p.change.toFixed(2)}%
+          </span>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('.pair-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = state.pairs.find(x => x.id === btn.dataset.pairId);
+          if (!found) return;
+          state.slots[state.activeSlot].pair = found;
+          loadCandlesForSlot(state.activeSlot);
+        });
+      });
+    }
+
+    async function refreshAllSlots(silent = true) {
+      const count = state.layoutMode === 1 ? 1 : 4;
+      const tasks = [];
+      for (let i = 0; i < count; i++) {
+        tasks.push(loadCandlesForSlot(i, silent));
+      }
+      await Promise.allSettled(tasks);
+      resizeAllCharts();
+    }
+
+    // Event Bindings
+    document.getElementById('btn-toggle-pairs').addEventListener('click', () => {
+      document.getElementById('pair-sidebar').classList.toggle('hidden');
+      setTimeout(resizeAllCharts, 40);
+    });
+
+    document.getElementById('pair-search').addEventListener('input', (e) => {
+      renderPairList(e.target.value);
+    });
+
+    document.getElementById('btn-layout-1').addEventListener('click', () => setLayoutMode(1));
+    document.getElementById('btn-layout-4').addEventListener('click', () => setLayoutMode(4));
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tf = btn.dataset.tf;
+        state.timeframe = tf;
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          b.className = b.dataset.tf === tf
+            ? 'tf-btn px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono text-[11px]'
+            : 'tf-btn px-1.5 py-0.5 rounded border border-theme font-mono text-[11px]';
+        });
+        state.slots[state.activeSlot].tf = tf;
+        loadCandlesForSlot(state.activeSlot);
+      });
+    });
+
+    document.getElementById('btn-ma7').addEventListener('click', (e) => {
+      state.showMA7 = !state.showMA7;
+      e.target.classList.toggle('opacity-40', !state.showMA7);
+      refreshAllSlots(true);
+    });
+
+    document.getElementById('btn-ma25').addEventListener('click', (e) => {
+      state.showMA25 = !state.showMA25;
+      e.target.classList.toggle('opacity-40', !state.showMA25);
+      refreshAllSlots(true);
+    });
+
+    document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+      const s = state.slots[state.activeSlot];
+      if (s && s.chartObj) s.chartObj.chart.timeScale().resetTimeScale();
+    });
+
+    document.getElementById('btn-refresh-now').addEventListener('click', () => refreshAllSlots(false));
+
+    document.getElementById('btn-mode-api').addEventListener('click', (e) => {
+      state.apiMode = state.apiMode === 'auto' ? 'sim' : 'auto';
+      e.target.textContent = state.apiMode === 'auto' ? 'Mode: Auto' : 'Mode: Simulasi';
+      document.getElementById('conn-badge').textContent = state.apiMode === 'auto' ? 'AUTO 5s' : 'SIM 5s';
+      refreshAllSlots(false);
+    });
+
+    document.getElementById('btn-alert-toggle').addEventListener('click', async (e) => {
+      state.alertsEnabled = !state.alertsEnabled;
+      e.target.textContent = state.alertsEnabled ? 'Alert: ON' : 'Alert: OFF';
+      if (state.alertsEnabled && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+    });
+
+    document.getElementById('btn-phone-mode').addEventListener('click', () => {
+      state.phoneMode = !state.phoneMode;
+      document.body.classList.toggle('phone-mode', state.phoneMode);
+      setTimeout(resizeAllCharts, 60);
+    });
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      state.slots.forEach((s) => {
+        if (s.chartObj) {
+          s.chartObj.chart.applyOptions({
+            layout: {
+              background: { color: state.darkMode ? '#181c27' : '#f8fafc' },
+              textColor: state.darkMode ? '#9ca3af' : '#334155'
+            }
+          });
+        }
+      });
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (_) {
+        if (window.location.href && window.location.href.startsWith('http')) {
+          window.open(window.location.href, '_blank', 'noopener,noreferrer');
+        } else {
+          showToast('Mode Fullscreen', 'Jika di Google Sites, buka di tab baru agar fullscreen berjalan penuh.', 'info');
+        }
+      }
+      setTimeout(resizeAllCharts, 80);
+    });
+
+    document.querySelectorAll('.chart-slot').forEach((el) => {
+      el.addEventListener('click', () => setActiveSlot(Number(el.dataset.slot)));
+    });
+
+    // OBS Live Modal & Relay Logic
+    let liveWs = null, liveRecorder = null, liveStream = null;
+    const obsModal = document.getElementById('obs-modal');
+    document.getElementById('btn-obs-modal').addEventListener('click', () => obsModal.classList.remove('hidden'));
+    document.getElementById('btn-close-obs').addEventListener('click', () => obsModal.classList.add('hidden'));
+
+    document.getElementById('obs-preset').addEventListener('change', (e) => {
+      const rtmpInput = document.getElementById('obs-rtmp-url');
+      if (e.target.value === 'youtube') rtmpInput.value = 'rtmps://a.rtmps.youtube.com/live2';
+      else if (e.target.value === 'facebook') rtmpInput.value = 'rtmps://live-api-s.facebook.com:443/rtmp/';
+      else if (e.target.value === 'tiktok') rtmpInput.value = '';
+    });
+
+    document.getElementById('btn-toggle-key').addEventListener('click', () => {
+      const keyInp = document.getElementById('obs-stream-key');
+      keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('btn-start-live').addEventListener('click', async () => {
+      const wsUrl = document.getElementById('obs-ws-url').value.trim();
+      const rtmpUrl = document.getElementById('obs-rtmp-url').value.trim();
+      const streamKey = document.getElementById('obs-stream-key').value.trim();
+      const fps = Number(document.getElementById('obs-fps').value) || 30;
+      const bitrate = document.getElementById('obs-bitrate').value || '3500k';
+
+      if (!rtmpUrl || !streamKey) {
+        showToast('OBS Live', 'Isi Server RTMP/RTMPS dan Stream Key terlebih dahulu.', 'sell');
+        return;
+      }
+
+      try {
+        liveStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: fps }, audio: true });
+        liveWs = new WebSocket(wsUrl);
+        liveWs.onopen = () => {
+          liveWs.send(JSON.stringify({ action: 'start', rtmpUrl, streamKey, fps, bitrate }));
+          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+          liveRecorder = new MediaRecorder(liveStream, { mimeType: mime });
+          liveRecorder.ondataavailable = async (ev) => {
+            if (ev.data && ev.data.size > 0 && liveWs && liveWs.readyState === WebSocket.OPEN) {
+              liveWs.send(await ev.data.arrayBuffer());
+            }
+          };
+          liveRecorder.start(250);
+          document.getElementById('obs-status-text').textContent = 'Status: ● LIVE';
+          document.getElementById('btn-start-live').classList.add('hidden');
+          document.getElementById('btn-stop-live').classList.remove('hidden');
+        };
+        liveWs.onerror = () => {
+          showToast('OBS Relay Error', 'Gagal terhubung ke WebSocket relay di VM/server.', 'sell');
+        };
+      } catch (err) {
+        showToast('OBS Live Dibatalkan', err.message || 'Izin tangkap layar tidak diberikan.', 'info');
+      }
+    });
+
+    document.getElementById('btn-stop-live').addEventListener('click', () => {
+      if (liveRecorder && liveRecorder.state !== 'inactive') liveRecorder.stop();
+      if (liveStream) liveStream.getTracks().forEach(t => t.stop());
+      if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(JSON.stringify({ action: 'stop' }));
+        liveWs.close();
+      }
+      document.getElementById('obs-status-text').textContent = 'Status: Offline';
+      document.getElementById('btn-start-live').classList.remove('hidden');
+      document.getElementById('btn-stop-live').classList.add('hidden');
+    });
+
+    window.addEventListener('resize', () => resizeAllCharts());
+
+    // Init & 5-second auto-refresh
+    renderPairList();
+    refreshAllSlots(false);
+    setInterval(() => refreshAllSlots(true), 5000);
+  </script>
+</body>
+</html>
