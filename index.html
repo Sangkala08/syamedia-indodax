@@ -155,22 +155,24 @@
 <body class="bg-bg text-slate-200 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
 
   <!-- TOP NAVIGATION / TICKER BAR -->
-  <header class="bg-panel border-b border-border px-3 py-2 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
-    <!-- Brand & Active Pair -->
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2 pr-3 border-r border-border">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4" />
-          </svg>
+  <header class="bg-panel border-b border-border px-3 py-2 flex flex-col gap-2 sticky top-0 z-30">
+    <!-- Baris Atas: Brand, Pair Selector & Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+      <!-- Brand & Active Pair -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 pr-3 border-r border-border">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4" />
+            </svg>
+          </div>
+          <div class="leading-tight hidden sm:block">
+            <div class="font-bold text-sm tracking-tight text-white">Indodax<span class="text-blue-400">View</span></div>
+            <div class="text-[10px] text-slate-400 font-mono">API v2 + OHLCV</div>
+          </div>
         </div>
-        <div class="leading-tight hidden sm:block">
-          <div class="font-bold text-sm tracking-tight text-white">Indodax<span class="text-blue-400">View</span></div>
-          <div class="text-[10px] text-slate-400 font-mono">API v2 + OHLCV</div>
-        </div>
-      </div>
 
-      <!-- Active Symbol Selector Display -->
+        <!-- Active Symbol Selector Display -->
       <div class="flex items-center gap-2">
         <button id="togglePairsBtn" class="px-2.5 py-1.5 rounded-md bg-bg border border-border text-xs font-medium hover:border-slate-500 transition">
           Pair ▾
@@ -188,71 +190,60 @@
       </div>
     </div>
 
-    <!-- Live Ticker Metrics -->
-    <div class="flex items-center gap-4 sm:gap-6 overflow-x-auto py-1 text-xs font-mono">
-      <div>
-        <div id="tickerLast" class="text-base sm:text-lg font-semibold text-up">Rp 0</div>
-        <div id="tickerLastSub" class="text-[10px] text-slate-400">Last Price</div>
-      </div>
-      <div>
-        <div class="text-[10px] text-slate-400 font-sans">24h High</div>
-        <div id="tickerHigh" class="text-slate-200 font-medium">-</div>
-      </div>
-      <div>
-        <div class="text-[10px] text-slate-400 font-sans">24h Low</div>
-        <div id="tickerLow" class="text-slate-200 font-medium">-</div>
-      </div>
-      <div class="hidden sm:block">
-        <div class="text-[10px] text-slate-400 font-sans">24h Vol (IDR)</div>
-        <div id="tickerVolIdr" class="text-slate-200 font-medium">-</div>
-      </div>
-      <div class="hidden md:block">
-        <div class="text-[10px] text-slate-400 font-sans">Spread</div>
-        <div id="tickerSpread" class="text-slate-200 font-medium">-</div>
-      </div>
-    </div>
-
-    <!-- Controls -->
+    <!-- Controls (Posisi atas sejajar Brand & Pair) -->
     <div class="flex items-center gap-2">
       <button id="obsModalBtn" title="Panel Live Stream (OBS Mode)" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 border border-rose-500/40 hover:bg-rose-600/30 text-xs text-rose-300 font-medium flex items-center gap-1.5 transition">
-        <span id="liveIndicatorDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-        <span>Live</span>
-      </button>
-      <button id="mobileModeBtn" title="Mode Handphone (Rasio 9:16)" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <rect x="7" y="2" width="10" height="20" rx="2" ry="2" />
-          <line x1="12" y1="18" x2="12.01" y2="18" />
-        </svg>
-        <span class="hidden sm:inline">9:16</span>
-      </button>
-      <button id="themeToggleBtn" title="Ganti Tema Terang / Gelap" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
-        <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="5" />
-          <path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-        </svg>
-        <svg id="themeIconMoon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
-        </svg>
-        <span id="themeLabel" class="hidden sm:inline">Terang</span>
-      </button>
-      <button id="fullscreenBtn" title="Mode Fullscreen" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
-        <svg id="fsIconEnter" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
-        </svg>
-        <svg id="fsIconExit" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v4H5M15 4v4h4M9 20v-4H5M15 20v-4h4" />
-        </svg>
-        <span class="hidden sm:inline">Full</span>
-      </button>
-      <button id="refreshBtn" title="Refresh Data" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-        <span class="hidden sm:inline">Sync</span>
-      </button>
-      <button id="apiModeBtn" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 text-xs font-medium hover:bg-blue-600/30 transition">
+          <span id="liveIndicatorDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Live</span>
+        </button>
+        <button id="mobileModeBtn" title="Mode Handphone (Rasio 9:16)" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="7" y="2" width="10" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          <span class="hidden sm:inline">9:16</span>
+        </button>
+        <button id="themeToggleBtn" title="Ganti Tema Terang / Gelap" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
+          <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <svg id="themeIconMoon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Terang</span>
+        </button>
+        <button id="fullscreenBtn" title="Mode Fullscreen" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
+          <svg id="fsIconEnter" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+          </svg>
+          <svg id="fsIconExit" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v4H5M15 4v4h4M9 20v-4H5M15 20v-4h4" />
+          </svg>
+          <span class="hidden sm:inline">Full</span>
+        </button>
+        <button id="refreshBtn" title="Refresh Data" class="px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button id="apiModeBtn" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 text-xs font-medium hover:bg-blue-600/30 transition">
         Mode: Auto
       </button>
+    </div>
+
+    <!-- Full-Width Info & Prediksi 4 Pairing (Rotasi otomatis setelah selesai analisa + jeda 10 detik) -->
+    <div id="infoTickerBar" class="w-full pt-2 mt-1 border-t border-border/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <span id="infoPairBadge" class="px-2 py-0.5 rounded bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-bold text-[11px] shrink-0">BTC/IDR</span>
+        <span id="infoSignalBadge" class="px-2 py-0.5 rounded bg-slate-700/50 text-slate-300 font-mono font-semibold text-[10px] shrink-0">MENGANALISA...</span>
+        <span id="infoPredictionText" class="text-slate-200 truncate">Menunggu selesai analisa pergerakan harga &amp; volume...</span>
+      </div>
+      <div class="flex items-center gap-2 font-mono text-[10px] text-slate-400 shrink-0">
+        <span id="infoMetaText">RSI: - · Vol: -</span>
+        <span id="infoRotationIndex" class="px-1.5 py-0.5 rounded bg-bg border border-border text-slate-300">1/4</span>
+      </div>
     </div>
   </header>
 
@@ -419,6 +410,9 @@
           <button id="toggleVwapBtn" class="px-2 py-1 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-mono text-[11px]">
             VWAP
           </button>
+          <button id="togglePrediksiBtn" title="Tampilkan / Sembunyikan Candle Prediksi Abu-Abu" class="px-2 py-1 rounded border border-slate-500/40 bg-slate-500/10 text-slate-400 font-mono text-[11px]">
+            Prediksi: OFF
+          </button>
           <button id="fitContentBtn" class="px-2 py-1 rounded border border-border bg-bg text-slate-300 hover:text-white text-[11px]">
             Reset
           </button>
@@ -539,19 +533,66 @@
       showMa7: true,
       showMa25: true,
       showVwap: true,
+      showPrediksi: false,
       alertsEnabled: true,
       allPairs: [],
       candles: [],
       lastPrice: 0,
       pollTimer: null,
+      infoRotationIdx: 0,
+      infoRotationTimer: null,
+      globalSentiment: { value: 50, label: 'Neutral', bias: 0, updatedAt: 0 },
+      manualMobileOverride: false,
     };
+
+    // Pengumpulan informasi sentimen pasar crypto global (Fear & Greed Index) secara berkala
+    async function fetchGlobalCryptoSentiment() {
+      try {
+        const res = await fetch('https://api.alternative.me/fng/?limit=1', { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) return;
+        const json = await res.json();
+        const item = json?.data?.[0];
+        if (!item) return;
+        const val = Number(item.value);
+        if (!isFinite(val)) return;
+        state.globalSentiment = {
+          value: val,
+          label: item.value_classification || 'Neutral',
+          bias: (val - 50) / 50, // -1 (Extreme Fear) hingga +1 (Extreme Greed)
+          updatedAt: Date.now(),
+        };
+      } catch (_) {
+        // Pertahankan sentimen terakhir jika koneksi terblokir
+      }
+    }
+
+    // Regresi linear sederhana untuk membaca kemiringan tren (momentum slope)
+    function calculateLinearSlopePct(candles, period = 10) {
+      const len = candles.length;
+      if (len < period) return 0;
+      const start = len - period;
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+      for (let i = 0; i < period; i++) {
+        const x = i;
+        const y = candles[start + i].close;
+        sumX += x;
+        sumY += y;
+        sumXY += x * y;
+        sumX2 += x * x;
+      }
+      const denom = period * sumX2 - sumX * sumX;
+      if (denom === 0) return 0;
+      const slope = (period * sumXY - sumX * sumY) / denom;
+      const base = candles[len - 1].close || 1;
+      return slope / base;
+    }
 
     // Konfigurasi independen untuk 4 panel chart
     const slots = [
-      { id: 0, pairId: 'btcidr', symbol: 'BTCIDR', label: 'BTC/IDR', tf: '15', candles: [], lastPrice: 1520000000, lastSignalKey: '' },
-      { id: 1, pairId: 'ethidr', symbol: 'ETHIDR', label: 'ETH/IDR', tf: '15', candles: [], lastPrice: 54500000, lastSignalKey: '' },
-      { id: 2, pairId: 'dogeidr', symbol: 'DOGEIDR', label: 'DOGE/IDR', tf: '15', candles: [], lastPrice: 5800, lastSignalKey: '' },
-      { id: 3, pairId: 'pepeidr', symbol: 'PEPEIDR', label: 'PEPE/IDR', tf: '15', candles: [], lastPrice: 0.28, lastSignalKey: '' },
+      { id: 0, pairId: 'btcidr', symbol: 'BTCIDR', label: 'BTC/IDR', tf: '15', candles: [], lastPrice: 1520000000, lastSignalKey: '', analyzed: false, lastSignal: null },
+      { id: 1, pairId: 'ethidr', symbol: 'ETHIDR', label: 'ETH/IDR', tf: '15', candles: [], lastPrice: 54500000, lastSignalKey: '', analyzed: false, lastSignal: null },
+      { id: 2, pairId: 'dogeidr', symbol: 'DOGEIDR', label: 'DOGE/IDR', tf: '15', candles: [], lastPrice: 5800, lastSignalKey: '', analyzed: false, lastSignal: null },
+      { id: 3, pairId: 'pepeidr', symbol: 'PEPEIDR', label: 'PEPE/IDR', tf: '15', candles: [], lastPrice: 0.28, lastSignalKey: '', analyzed: false, lastSignal: null },
     ];
 
     // ============================================================
@@ -683,44 +724,128 @@
     }
 
     async function loadTickerAndBooks() {
-      const s = slots[state.activeSlot];
-      const lastEl = document.getElementById('tickerLast');
-      const highEl = document.getElementById('tickerHigh');
-      const lowEl = document.getElementById('tickerLow');
-      const volEl = document.getElementById('tickerVolIdr');
-      const spreadEl = document.getElementById('tickerSpread');
+      // Metrik statis telah digantikan oleh panel Info & Prediksi 4 Pairing
+      renderInfoBannerForSlot(state.infoRotationIdx);
+    }
 
-      if (lastEl) lastEl.textContent = formatPrice(s.lastPrice, s.pairId);
-      if (s.candles && s.candles.length > 0) {
-        const recent = s.candles.slice(-24);
-        const hi = Math.max(...recent.map(c => c.high));
-        const lo = Math.min(...recent.map(c => c.low));
-        const vol = recent.reduce((acc, c) => acc + (c.volume || 0), 0);
-        const last = recent[recent.length - 1];
-        const prev = recent[recent.length - 2] || last;
-        if (lastEl) {
-          lastEl.className = 'text-base sm:text-lg font-semibold ' + (last.close >= prev.close ? 'text-up' : 'text-down');
-        }
-        if (highEl) highEl.textContent = formatPrice(hi, s.pairId);
-        if (lowEl) lowEl.textContent = formatPrice(lo, s.pairId);
-        if (volEl) volEl.textContent = formatAmount(vol);
-        if (spreadEl) spreadEl.textContent = `${(((hi - lo) / (lo || 1)) * 100).toFixed(2)}%`;
+    function renderInfoBannerForSlot(slotIdx) {
+      const s = slots[slotIdx];
+      const pairEl = document.getElementById('infoPairBadge');
+      const sigEl = document.getElementById('infoSignalBadge');
+      const textEl = document.getElementById('infoPredictionText');
+      const metaEl = document.getElementById('infoMetaText');
+      const idxEl = document.getElementById('infoRotationIndex');
+      if (!s || !pairEl || !sigEl || !textEl || !metaEl || !idxEl) return;
+
+      idxEl.textContent = `${slotIdx + 1}/4`;
+      pairEl.textContent = s.label;
+
+      if (!s.analyzed || !s.lastSignal) {
+        sigEl.textContent = 'MENGANALISA...';
+        sigEl.className = 'px-2 py-0.5 rounded bg-slate-700/50 text-slate-300 font-mono font-semibold text-[10px] shrink-0';
+        textEl.textContent = `Menunggu data chart & volume ${s.label} selesai dianalisa...`;
+        metaEl.textContent = 'RSI: - · Vol: -';
+        return;
       }
+
+      const sig = s.lastSignal;
+      sigEl.textContent = sig.label;
+      sigEl.className = 'px-2 py-0.5 rounded font-mono font-semibold text-[10px] shrink-0 ' + (
+        sig.action === 'BUY' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' :
+        sig.action === 'CUT_LOSS' ? 'bg-rose-600/25 text-rose-300 border border-rose-500/50' :
+        sig.action === 'SELL' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
+        'bg-slate-700/50 text-slate-300 border border-slate-600/50'
+      );
+
+      const tfTxt = s.tf === '1D' || s.tf === '1W' ? s.tf : `${s.tf}m`;
+      textEl.textContent = `[${tfTxt}] ${sig.reason}`;
+      const rsiTxt = sig.rsi !== null ? sig.rsi.toFixed(1) : '-';
+      const volTxt = sig.volSma9 !== null ? formatAmount(sig.volSma9) : '-';
+      const fngTxt = state.globalSentiment?.value != null ? `F&G: ${state.globalSentiment.value}` : 'F&G: -';
+      metaEl.textContent = `RSI(14): ${rsiTxt} · VolSMA9: ${volTxt} · ${fngTxt}`;
     }
 
-    function resizeAllCharts() {
-      chartInstances.forEach(({ chart }, i) => {
-        const container = document.getElementById(`chartContainer-${i}`);
-        if (container && container.clientWidth > 0 && container.clientHeight > 0) {
-          chart.applyOptions({
-            width: container.clientWidth,
-            height: container.clientHeight,
-          });
+    function scheduleNextInfoRotation() {
+      clearTimeout(state.infoRotationTimer);
+      // Tahan tampilan selama 10 detik setelah pairing aktif selesai dianalisa
+      state.infoRotationTimer = setTimeout(() => {
+        // Cari slot berikutnya yang sudah selesai dianalisa
+        let nextIdx = (state.infoRotationIdx + 1) % slots.length;
+        for (let step = 0; step < slots.length; step++) {
+          const candidate = (state.infoRotationIdx + 1 + step) % slots.length;
+          if (slots[candidate].analyzed) {
+            nextIdx = candidate;
+            break;
+          }
         }
-      });
+        state.infoRotationIdx = nextIdx;
+        renderInfoBannerForSlot(state.infoRotationIdx);
+        scheduleNextInfoRotation();
+      }, 10000);
     }
 
-    window.addEventListener('resize', resizeAllCharts);
+    function renderRotatingPairInfo() {
+      const infoTitleEl = document.getElementById('chartInfoTitle');
+      const infoDescEl = document.getElementById('chartInfoDesc');
+      const pagerEl = document.getElementById('chartInfoPager');
+      if (!infoTitleEl || !infoDescEl) return;
+
+      const idx = state.infoRotationIndex % slots.length;
+      const s = slots[idx];
+      if (pagerEl) pagerEl.textContent = `${idx + 1}/${slots.length}`;
+
+      if (!s || !s.candles || s.candles.length === 0) {
+        infoTitleEl.textContent = `ℹ️ ${s ? s.label : 'Pair'}: Memuat data analisis...`;
+        infoTitleEl.className = 'text-xs font-sans font-semibold text-slate-300 truncate';
+        infoDescEl.textContent = 'Menunggu candle terbaru dari chart.';
+        return;
+      }
+
+      const sig = evaluateSpotStrategy(s.candles);
+      const tfTxt = s.tf === '1D' || s.tf === '1W' ? s.tf : s.tf + 'm';
+
+      if (sig.action === 'BUY') {
+        infoTitleEl.textContent = `📈 ${s.label} (${tfTxt}): Potensi Naik — ${sig.label}`;
+        infoTitleEl.className = 'text-xs font-sans font-semibold text-up truncate';
+      } else if (sig.action === 'CUT_LOSS') {
+        infoTitleEl.textContent = `🚨 ${s.label} (${tfTxt}): Waspada Turun — ${sig.label}`;
+        infoTitleEl.className = 'text-xs font-sans font-semibold text-down truncate';
+      } else if (sig.action === 'SELL') {
+        infoTitleEl.textContent = `⚠️ ${s.label} (${tfTxt}): Rawan Koreksi — ${sig.label}`;
+        infoTitleEl.className = 'text-xs font-sans font-semibold text-amber-400 truncate';
+      } else {
+        infoTitleEl.textContent = `ℹ️ ${s.label} (${tfTxt}): Sideways / Wait`;
+        infoTitleEl.className = 'text-xs font-sans font-semibold text-blue-300 truncate';
+      }
+      infoDescEl.textContent = sig.reason;
+      infoDescEl.title = sig.reason;
+    }
+
+    function startInfoRotation() {
+      if (state.infoRotationTimer) clearInterval(state.infoRotationTimer);
+      renderRotatingPairInfo();
+      state.infoRotationTimer = setInterval(renderRotatingPairInfo, 10000);
+    }
+
+    // Menghitung rentang harga simetris terhadap nilai rata-rata (MA25/VWAP)
+    function getCenteredRangeAroundAverage(candles, defaultRange) {
+      if (!candles || !candles.length) return defaultRange;
+      const ma25Arr = calculateMA(candles, 25);
+      const vwapArr = calculateVWAPSeries(candles);
+      const refMa = ma25Arr.length ? ma25Arr[ma25Arr.length - 1].value : null;
+      const refVwap = vwapArr.length ? vwapArr[vwapArr.length - 1].value : null;
+      const center = refMa ?? refVwap ?? candles[candles.length - 1].close;
+      if (!isFinite(center)) return defaultRange;
+
+      const minVal = defaultRange.minValue;
+      const maxVal = defaultRange.maxValue;
+      const maxDiff = Math.max(Math.abs(maxVal - center), Math.abs(center - minVal), center * 0.002);
+
+      return {
+        minValue: center - maxDiff,
+        maxValue: center + maxDiff,
+      };
+    }
 
     function createChartInstance(slotIndex) {
       const container = document.getElementById(`chartContainer-${slotIndex}`);
@@ -747,7 +872,7 @@
           },
         },
         rightPriceScale: { borderColor: isLight ? '#cbd5e1' : '#242a35' },
-        timeScale: { borderColor: isLight ? '#cbd5e1' : '#242a35', timeVisible: true },
+        timeScale: { borderColor: isLight ? '#cbd5e1' : '#242a35', timeVisible: true, rightOffset: 10 },
       });
 
       const candleSeries = chart.addCandlestickSeries({
@@ -756,6 +881,29 @@
         borderVisible: false,
         wickUpColor: '#0ecb81',
         wickDownColor: '#f6465d',
+        autoscaleInfoProvider: (original) => {
+          const res = original();
+          if (!res || !res.priceRange) return res;
+          const s = slots[slotIndex];
+          const centered = getCenteredRangeAroundAverage(s?.candles, res.priceRange);
+          return {
+            priceRange: centered,
+            margins: { above: 12, below: 22 },
+          };
+        },
+      });
+
+      // Series khusus untuk candle prediksi berwarna abu-abu
+      const forecastSeries = chart.addCandlestickSeries({
+        upColor: 'rgba(148, 163, 184, 0.72)',
+        downColor: 'rgba(100, 116, 139, 0.72)',
+        borderVisible: true,
+        borderUpColor: '#94a3b8',
+        borderDownColor: '#64748b',
+        wickUpColor: '#94a3b8',
+        wickDownColor: '#64748b',
+        priceLineVisible: false,
+        lastValueVisible: false,
       });
 
       const volumeSeries = chart.addHistogramSeries({
@@ -776,17 +924,11 @@
           if (lastBar) updateLegend(lastBar, s.label, s.pairId, evaluateSpotStrategy(s.candles));
           return;
         }
-        const candle = param.seriesData.get(candleSeries);
-        const vol = param.seriesData.get(volumeSeries);
-        if (candle) {
+        const bar = param.seriesData.get(candleSeries);
+        const volBar = param.seriesData.get(volumeSeries);
+        if (bar) {
           updateLegend(
-            {
-              open: candle.open,
-              high: candle.high,
-              low: candle.low,
-              close: candle.close,
-              volume: vol ? vol.value : undefined,
-            },
+            { ...bar, volume: volBar ? volBar.value : undefined },
             s.label,
             s.pairId,
             evaluateSpotStrategy(s.candles)
@@ -794,10 +936,101 @@
         }
       });
 
-      return { chart, candleSeries, volumeSeries, ma7Series, ma25Series, vwapSeries };
+      return { chart, candleSeries, forecastSeries, volumeSeries, ma7Series, ma25Series, vwapSeries };
     }
 
     const chartInstances = [0, 1, 2, 3].map(i => createChartInstance(i));
+
+    function resizeAllCharts() {
+      chartInstances.forEach((inst, i) => {
+        const container = document.getElementById(`chartContainer-${i}`);
+        if (container && container.clientWidth > 0 && container.clientHeight > 0) {
+          inst.chart.applyOptions({
+            width: container.clientWidth,
+            height: container.clientHeight,
+          });
+        }
+      });
+    }
+
+    // Membuat 6 candle prediksi abu-abu menggunakan multi-teknik analisa (Tren + Momentum + Mean Reversion + Volume + Sentimen Global)
+    function buildForecastCandles(candles, signal, tf, count = 6) {
+      if (!candles || candles.length < 2) return [];
+      const last = candles[candles.length - 1];
+      const tfSec = tf === '1D' ? 86400 : tf === '1W' ? 604800 : Number(tf) * 60;
+      const avgVolPct = calculateAvgVolatilityPct(candles, 14);
+      const stepScale = Math.max(0.0025, avgVolPct * 0.55);
+
+      // 1. Komponen sinyal strategi adaptif (MA7/MA25/VWAP)
+      let signalDrift = 0;
+      if (signal && signal.action === 'BUY') signalDrift = stepScale * 0.75;
+      else if (signal && signal.action === 'CUT_LOSS') signalDrift = -stepScale * 0.95;
+      else if (signal && signal.action === 'SELL') signalDrift = -stepScale * 0.55;
+
+      // 2. Komponen momentum (Linear Regression Slope 10 candle terakhir)
+      const slopePct = calculateLinearSlopePct(candles, Math.min(10, candles.length));
+      const momentumDrift = Math.max(-stepScale * 0.5, Math.min(stepScale * 0.5, slopePct * 0.65));
+
+      // 3. Komponen mean reversion berbasis RSI(14)
+      const rsi = signal?.rsi ?? null;
+      let rsiReversion = 0;
+      if (rsi !== null) {
+        if (rsi > 72) rsiReversion = -stepScale * 0.35;
+        else if (rsi < 28) rsiReversion = stepScale * 0.35;
+      }
+
+      // 4. Komponen konfirmasi volume (Vol vs VolSMA9)
+      const volSma = signal?.volSma9 || last.volume || 1;
+      const volFactor = Math.max(0.65, Math.min(1.4, (last.volume || volSma) / volSma));
+
+      // 5. Komponen sentimen pasar crypto global (Fear & Greed Index)
+      const globalBias = (state.globalSentiment?.bias || 0) * stepScale * 0.22;
+
+      const combinedDrift = (signalDrift * 0.45 + momentumDrift * 0.35 + rsiReversion + globalBias) * volFactor;
+
+      const out = [];
+      let prevClose = last.close;
+      for (let i = 1; i <= count; i++) {
+        const time = last.time + i * tfSec;
+        const open = prevClose;
+        // Peluruhan (decay) agar proyeksi semakin jauh semakin realistis
+        const decay = Math.pow(0.88, i - 1);
+        const wave = Math.sin(i * 1.45) * stepScale * 0.28;
+        const close = Math.max(open * 0.0001, open * (1 + combinedDrift * decay + wave));
+        const high = Math.max(open, close) * (1 + stepScale * 0.42);
+        const low = Math.max(open * 0.0001, Math.min(open, close) * (1 - stepScale * 0.42));
+        out.push({ time, open, high, low, close });
+        prevClose = close;
+      }
+      return out;
+    }
+
+    function applyForecastForSlot(slotIndex) {
+      const s = slots[slotIndex];
+      const inst = chartInstances[slotIndex];
+      if (!s || !inst) return;
+
+      if (!state.showPrediksi || !s.candles || s.candles.length < 2) {
+        inst.forecastSeries.setData([]);
+        return;
+      }
+
+      const refPrice = s.candles[s.candles.length - 1].close || 1;
+      const isIdrPair = String(s.pairId).toLowerCase().endsWith('idr');
+      let precision = 2, minMove = 0.01;
+      if (refPrice < 0.0001) { precision = 8; minMove = 0.00000001; }
+      else if (refPrice < 1) { precision = 6; minMove = 0.000001; }
+      else if (refPrice < 100) { precision = 4; minMove = 0.0001; }
+      else if (isIdrPair && refPrice >= 1000) { precision = 0; minMove = 1; }
+
+      inst.forecastSeries.applyOptions({
+        priceFormat: { type: 'price', precision, minMove },
+      });
+
+      const sig = s.lastSignal || evaluateSpotStrategy(s.candles);
+      const forecast = buildForecastCandles(s.candles, sig, s.tf, 6);
+      inst.forecastSeries.setData(forecast);
+    }
 
     function calculateMA(candles, period) {
       const result = [];
@@ -846,89 +1079,273 @@
       });
     }
 
-    function evaluateSpotStrategy(candles) {
-      if (candles.length < 26) {
-        return { action: 'WAIT', label: 'WAIT', reason: 'Data indikator belum cukup', rsi: null, volSma9: null, vwap: null };
+    // Menghitung volatilitas rata-rata (ATR% sederhana) agar ambang jarak MA/VWAP fleksibel per koin
+    function calculateAvgVolatilityPct(candles, period = 14) {
+      if (candles.length < 2) return 0.01;
+      const start = Math.max(1, candles.length - period);
+      let sum = 0;
+      let count = 0;
+      for (let i = start; i < candles.length; i++) {
+        const prevClose = candles[i - 1].close || candles[i].open || 1;
+        const tr = Math.max(
+          candles[i].high - candles[i].low,
+          Math.abs(candles[i].high - prevClose),
+          Math.abs(candles[i].low - prevClose)
+        );
+        sum += tr / prevClose;
+        count++;
       }
-      const last = candles[candles.length - 1];
-      const prev = candles[candles.length - 2];
-      const ma7Arr = calculateMA(candles, 7);
-      const ma25Arr = calculateMA(candles, 25);
-      const ma7 = ma7Arr[ma7Arr.length - 1]?.value ?? last.close;
-      const ma25 = ma25Arr[ma25Arr.length - 1]?.value ?? last.close;
-      const prevMa7 = ma7Arr[ma7Arr.length - 2]?.value ?? ma7;
-      const volSma9 = calculateVolumeSMA(candles, 9);
-      const rsi = calculateRSI(candles, 14);
-      const vwapArr = calculateVWAPSeries(candles);
-      const vwap = vwapArr[vwapArr.length - 1]?.value ?? last.close;
+      const raw = count > 0 ? sum / count : 0.01;
+      return Math.min(Math.max(raw, 0.004), 0.06); // clamp 0.4% - 6%
+    }
 
-      const volConfirmed = volSma9 !== null && last.volume > volSma9;
-      const volWeak = volSma9 !== null && last.volume < volSma9;
-      const uptrend = ma7 >= ma25 && last.close >= ma25;
-      const healthyPullback = uptrend && last.low <= ma7 * 1.004 && last.close >= ma25 && rsi !== null && rsi >= 40 && rsi <= 55;
-      const confirmedBreakout = prev.close <= prevMa7 && last.close > ma7 && last.close > vwap && rsi !== null && rsi >= 45 && rsi < 68;
+    // Menghitung nilai RSI untuk indeks candle tertentu
+    function calculateRsiAtIndex(candles, idx, period = 14) {
+      if (idx < period) return null;
+      let gains = 0;
+      let losses = 0;
+      for (let i = idx - period + 1; i <= idx; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        if (diff >= 0) gains += diff;
+        else losses += Math.abs(diff);
+      }
+      const avgGain = gains / period;
+      const avgLoss = losses / period;
+      if (avgLoss === 0) return 100;
+      return 100 - (100 / (1 + avgGain / avgLoss));
+    }
 
-      if (last.close < ma25 && volConfirmed) {
+    // Menghitung MA untuk indeks candle tertentu
+    function calculateMaAtIndex(candles, idx, period) {
+      if (idx < period - 1) return null;
+      let sum = 0;
+      for (let i = idx - period + 1; i <= idx; i++) sum += candles[i].close;
+      return sum / period;
+    }
+
+    // Menghitung Volume SMA untuk indeks candle tertentu
+    function calculateVolSmaAtIndex(candles, idx, period = 9) {
+      if (idx < period - 1) return null;
+      let sum = 0;
+      for (let i = idx - period + 1; i <= idx; i++) sum += candles[i].volume || 0;
+      return sum / period;
+    }
+
+    // Evaluasi strategi fleksibel berbasis volatilitas harga & rasio volume dinamis
+    function evaluateAdaptiveSignalAt(candles, idx, vwapVal, avgVolPct) {
+      if (idx < 25) {
+        return { action: 'WAIT', label: 'WAIT', reason: 'Data indikator belum cukup', rsi: null, volSma9: null, vwap: vwapVal };
+      }
+      const last = candles[idx];
+      const prev = candles[idx - 1];
+      const ma7 = calculateMaAtIndex(candles, idx, 7) ?? last.close;
+      const ma25 = calculateMaAtIndex(candles, idx, 25) ?? last.close;
+      const prevMa7 = calculateMaAtIndex(candles, idx - 1, 7) ?? ma7;
+      const volSma9 = calculateVolSmaAtIndex(candles, idx, 9) ?? (last.volume || 1);
+      const rsi = calculateRsiAtIndex(candles, idx, 14);
+
+      const distMa7 = (last.close - ma7) / (ma7 || 1);
+      const distMa25 = (last.close - ma25) / (ma25 || 1);
+      const maGapPct = Math.abs(ma7 - ma25) / (ma25 || 1);
+      const volRatio = volSma9 > 0 ? last.volume / volSma9 : 1;
+      const isGreen = last.close >= last.open;
+
+      // Ambang adaptif mengikuti volatilitas koin (BTC lebih ketat, DOGE/PEPE lebih longgar)
+      const pullbackBand = Math.max(0.008, avgVolPct * 1.15);
+      const cutLossBand = Math.max(0.012, avgVolPct * 1.5);
+      const extensionBand = Math.max(0.02, avgVolPct * 2.2);
+      const maTightBand = Math.max(0.0025, avgVolPct * 0.35);
+
+      const volHigh = volRatio >= 1.12;
+      const volBreakout = volRatio >= 1.3;
+      const volWeak = volRatio < 0.85;
+
+      // 1. Cut Loss adaptif saat struktur MA25 jebol dengan volume jual besar
+      if (distMa25 < -cutLossBand && volHigh) {
         return {
           action: 'CUT_LOSS',
           label: 'CUT LOSS',
-          reason: 'Harga breakdown MA25 dengan volume jual > Vol SMA 9',
+          reason: `Jebol MA25 (${(distMa25 * 100).toFixed(2)}%) • Vol ${volRatio.toFixed(2)}x`,
           rsi,
           volSma9,
-          vwap,
+          vwap: vwapVal,
         };
       }
-      if (rsi !== null && rsi > 70) {
+
+      // 2. Sell / Exit saat RSI jenuh beli, ekstensi terlalu jauh, atau naik dengan volume melemah
+      if (rsi !== null && rsi >= 70) {
         return {
           action: 'SELL',
           label: 'SELL (TP)',
-          reason: `RSI(14) overbought (${rsi.toFixed(1)} > 70) - amankan profit`,
+          reason: `RSI(14) ${rsi.toFixed(1)} overbought • amankan profit`,
           rsi,
           volSma9,
-          vwap,
+          vwap: vwapVal,
         };
       }
-      if (last.close > prev.close && volWeak && rsi !== null && rsi > 60) {
+      if (isGreen && volWeak && rsi !== null && rsi >= 58 && distMa7 > pullbackBand * 0.8) {
         return {
           action: 'SELL',
           label: 'SELL (WEAK VOL)',
-          reason: 'Kenaikan harga disertai volume < Vol SMA 9 (waspada fakeout)',
+          reason: `Naik tapi Vol ${volRatio.toFixed(2)}x < 0.85x (rawan fakeout)`,
           rsi,
           volSma9,
-          vwap,
+          vwap: vwapVal,
         };
       }
-      if (last.close < ma7 && prev.close >= prevMa7 && last.close >= ma25) {
+      if (distMa7 >= extensionBand && rsi !== null && rsi >= 62) {
+        return {
+          action: 'SELL',
+          label: 'SELL (EXT)',
+          reason: `Harga melebar +${(distMa7 * 100).toFixed(2)}% di atas MA7`,
+          rsi,
+          volSma9,
+          vwap: vwapVal,
+        };
+      }
+      if (last.close < ma7 && prev.close >= prevMa7 && volRatio >= 1.05 && distMa25 > -cutLossBand) {
         return {
           action: 'SELL',
           label: 'EXIT MA7',
-          reason: 'Harga menembus ke bawah MA7',
+          reason: `Close menembus bawah MA7 • Vol ${volRatio.toFixed(2)}x`,
           rsi,
           volSma9,
-          vwap,
+          vwap: vwapVal,
         };
       }
-      if ((healthyPullback || confirmedBreakout) && volConfirmed) {
+
+      // 3. Hindari No-Trade Zone jika MA7 & MA25 terlalu rapat atau volume sangat sepi
+      if (maGapPct < maTightBand && volRatio < 0.95) {
+        return {
+          action: 'WAIT',
+          label: 'NO-TRADE ZONE',
+          reason: `MA rapat (${(maGapPct * 100).toFixed(2)}%) & Vol ${volRatio.toFixed(2)}x tipis`,
+          rsi,
+          volSma9,
+          vwap: vwapVal,
+        };
+      }
+
+      // 4. Buy Pullback Sehat atau Breakout Terkonfirmasi secara adaptif
+      const uptrend = ma7 >= ma25 * 0.996;
+      const pullbackBuy = uptrend && isGreen && distMa7 >= -pullbackBand && distMa7 <= pullbackBand * 0.7 && last.close >= ma25 * (1 - avgVolPct * 0.5) && rsi !== null && rsi >= 36 && rsi <= 58 && volRatio >= 1.05;
+      const breakoutBuy = isGreen && prev.close <= prevMa7 && last.close > ma7 && last.close >= vwapVal * (1 - avgVolPct * 0.3) && rsi !== null && rsi >= 45 && rsi < 68 && volBreakout;
+
+      if (pullbackBuy || breakoutBuy) {
         return {
           action: 'BUY',
           label: 'BUY SIGNAL',
-          reason: healthyPullback
-            ? `Pullback sehat MA7/MA25 + Vol > VolSMA9 + RSI ${rsi.toFixed(1)}`
-            : `Breakout MA7/VWAP terkonfirmasi + Vol > VolSMA9 + RSI ${rsi.toFixed(1)}`,
+          reason: pullbackBuy
+            ? `Pullback sehat MA7 • Vol ${volRatio.toFixed(2)}x • RSI ${rsi.toFixed(1)}`
+            : `Breakout MA7/VWAP • Vol ${volRatio.toFixed(2)}x • RSI ${rsi.toFixed(1)}`,
           rsi,
           volSma9,
-          vwap,
+          vwap: vwapVal,
         };
       }
 
       return {
         action: 'WAIT',
         label: 'NO-TRADE ZONE',
-        reason: 'Menunggu konfirmasi MA7/MA25, Volume SMA 9, dan RSI(14)',
+        reason: `Menunggu konfirmasi (Vol ${volRatio.toFixed(2)}x • RSI ${rsi !== null ? rsi.toFixed(1) : '-'})`,
         rsi,
         volSma9,
-        vwap,
+        vwap: vwapVal,
       };
+    }
+
+    function evaluateSpotStrategy(candles) {
+      if (candles.length < 26) {
+        return { action: 'WAIT', label: 'WAIT', reason: 'Data indikator belum cukup', rsi: null, volSma9: null, vwap: null };
+      }
+      const vwapArr = calculateVWAPSeries(candles);
+      const avgVolPct = calculateAvgVolatilityPct(candles, 14);
+      const idx = candles.length - 1;
+      return evaluateAdaptiveSignalAt(candles, idx, vwapArr[idx]?.value ?? candles[idx].close, avgVolPct);
+    }
+
+    // Membangun marker visual BUY / SELL / CUT LOSS untuk diterapkan langsung ke dalam chart
+    function buildChartSignalMarkers(candles) {
+      if (!candles || candles.length < 26) return [];
+      const vwapArr = calculateVWAPSeries(candles);
+      const avgVolPct = calculateAvgVolatilityPct(candles, 14);
+      const markers = [];
+      let lastAction = 'WAIT';
+
+      for (let i = 25; i < candles.length; i++) {
+        const sig = evaluateAdaptiveSignalAt(candles, i, vwapArr[i]?.value ?? candles[i].close, avgVolPct);
+        if (sig.action !== 'WAIT' && sig.action !== lastAction) {
+          if (sig.action === 'BUY') {
+            markers.push({
+              time: candles[i].time,
+              position: 'belowBar',
+              color: '#0ecb81',
+              shape: 'arrowUp',
+              text: 'BUY',
+            });
+          } else if (sig.action === 'CUT_LOSS') {
+            markers.push({
+              time: candles[i].time,
+              position: 'aboveBar',
+              color: '#f6465d',
+              shape: 'circle',
+              text: 'CL',
+            });
+          } else if (sig.action === 'SELL') {
+            markers.push({
+              time: candles[i].time,
+              position: 'aboveBar',
+              color: '#f59e0b',
+              shape: 'arrowDown',
+              text: 'SELL',
+            });
+          }
+          lastAction = sig.action;
+        } else if (sig.action === 'WAIT') {
+          lastAction = 'WAIT';
+        }
+      }
+      return markers.slice(-16); // tampilkan hingga 16 marker terbaru agar chart tetap bersih
+    }
+
+    // Membangun beberapa candle abu-abu ke depan sebagai proyeksi visual berdasarkan sinyal & volatilitas
+    function buildForecastCandles(candles, tf, signal, count = 6) {
+      if (!candles || candles.length < 2) return [];
+      const last = candles[candles.length - 1];
+      const tfSec = tf === '1D' ? 86400 : tf === '1W' ? 604800 : Number(tf) * 60;
+      const avgVolPct = calculateAvgVolatilityPct(candles, 14);
+
+      // Arah drift mengikuti sinyal analisa sistem
+      let driftPerBar = 0;
+      if (signal?.action === 'BUY') driftPerBar = avgVolPct * 0.42;
+      else if (signal?.action === 'CUT_LOSS') driftPerBar = -avgVolPct * 0.55;
+      else if (signal?.action === 'SELL') driftPerBar = -avgVolPct * 0.28;
+      else {
+        const prev = candles[Math.max(0, candles.length - 5)];
+        const mom = (last.close - prev.close) / (prev.close || 1);
+        driftPerBar = Math.max(-avgVolPct * 0.18, Math.min(avgVolPct * 0.18, mom * 0.2));
+      }
+
+      const out = [];
+      let curOpen = last.close;
+      for (let i = 1; i <= count; i++) {
+        const time = last.time + i * tfSec;
+        // Variasi halus agar proyeksi terlihat alami
+        const wave = Math.sin(i * 1.4) * avgVolPct * 0.12;
+        const close = Math.max(curOpen * 0.0001, curOpen * (1 + driftPerBar + wave));
+        const bodyHigh = Math.max(curOpen, close);
+        const bodyLow = Math.min(curOpen, close);
+        const wick = Math.max(bodyHigh * avgVolPct * 0.22, Math.abs(close - curOpen) * 0.35);
+        out.push({
+          time,
+          open: curOpen,
+          high: bodyHigh + wick,
+          low: Math.max(curOpen * 0.0001, bodyLow - wick),
+          close,
+        });
+        curOpen = close;
+      }
+      return out;
     }
 
     function sendTradeNotification(slot, signal, barTime) {
@@ -1039,6 +1456,36 @@
       const lastBar = candles[candles.length - 1];
       if (lastBar) s.lastPrice = lastBar.close;
 
+      // Sesuaikan presisi & skala harga per slot (khususnya koin kecil seperti PEPE/IDR di chart ke-4)
+      const refPrice = lastBar ? lastBar.close : (s.lastPrice || 1);
+      const isIdrPair = String(s.pairId).toLowerCase().endsWith('idr');
+      let precision = 2;
+      let minMove = 0.01;
+      if (refPrice < 0.0001) {
+        precision = 8;
+        minMove = 0.00000001;
+      } else if (refPrice < 1) {
+        precision = 6;
+        minMove = 0.000001;
+      } else if (refPrice < 100) {
+        precision = 4;
+        minMove = 0.0001;
+      } else if (isIdrPair && refPrice >= 1000) {
+        precision = 0;
+        minMove = 1;
+      }
+      inst.candleSeries.applyOptions({
+        priceFormat: {
+          type: 'price',
+          precision,
+          minMove,
+        },
+      });
+      inst.chart.priceScale('right').applyOptions({
+        autoScale: true,
+        scaleMargins: { top: 0.1, bottom: 0.22 },
+      });
+
       inst.candleSeries.setData(candles.map(c => ({
         time: c.time,
         open: c.open,
@@ -1057,9 +1504,19 @@
       inst.ma25Series.setData(state.showMa25 ? calculateMA(candles, 25) : []);
       inst.vwapSeries.setData(state.showVwap ? calculateVWAPSeries(candles) : []);
 
+      // Terapkan marker sinyal fleksibel langsung ke atas candlestick chart
+      const markers = buildChartSignalMarkers(candles);
+      inst.candleSeries.setMarkers(markers);
+
       const signal = evaluateSpotStrategy(candles);
+      s.lastSignal = signal;
+      s.analyzed = true;
+      applyForecastForSlot(slotIndex);
       if (lastBar) {
         sendTradeNotification(s, signal, lastBar.time);
+      }
+      if (slotIndex === state.infoRotationIdx) {
+        renderInfoBannerForSlot(slotIndex);
       }
 
       if (slotHeader) {
@@ -1240,6 +1697,23 @@
       });
     });
 
+    document.getElementById('togglePrediksiBtn')?.addEventListener('click', (e) => {
+      state.showPrediksi = !state.showPrediksi;
+      const btn = e.currentTarget;
+      if (state.showPrediksi) {
+        btn.textContent = 'Prediksi: ON';
+        btn.className = 'px-2 py-1 rounded border border-slate-400/60 bg-slate-500/25 text-slate-200 font-mono text-[11px] font-semibold';
+        showToast('Mode Prediksi diaktifkan (candle abu-abu)', 'info');
+      } else {
+        btn.textContent = 'Prediksi: OFF';
+        btn.className = 'px-2 py-1 rounded border border-slate-500/40 bg-slate-500/10 text-slate-400 font-mono text-[11px]';
+        showToast('Mode Prediksi dimatikan', 'info');
+      }
+      const indices = state.layoutMode === 4 ? [0, 1, 2, 3] : [state.activeSlot];
+      indices.forEach(i => applyForecastForSlot(i));
+      chartInstances[state.activeSlot].chart.timeScale().fitContent();
+    });
+
     document.getElementById('notifyToggleBtn')?.addEventListener('click', async (e) => {
       state.alertsEnabled = !state.alertsEnabled;
       const btn = e.currentTarget;
@@ -1311,12 +1785,37 @@
       setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
     });
 
-    document.getElementById('mobileModeBtn')?.addEventListener('click', (e) => {
-      const isMobile = document.body.classList.toggle('mobile-916');
-      const btn = e.currentTarget;
+    function updateMobileBtnUi(isMobile) {
+      const btn = document.getElementById('mobileModeBtn');
+      if (!btn) return;
       btn.className = isMobile
         ? 'px-2.5 py-1.5 rounded-lg bg-blue-600/25 border border-blue-500/60 text-xs text-blue-300 font-medium flex items-center gap-1.5 transition'
         : 'px-2.5 py-1.5 rounded-lg bg-bg border border-border hover:border-blue-500/60 text-xs text-slate-300 flex items-center gap-1.5 transition';
+    }
+
+    // Deteksi otomatis ukuran layar & sesuaikan layout tanpa mengganggu pilihan manual user
+    let screenResizeTimer = null;
+    function detectAndApplyScreenSize() {
+      if (!state.manualMobileOverride) {
+        const isSmallOrPortrait = window.innerWidth <= 640 || (window.innerWidth <= 768 && window.innerHeight > window.innerWidth);
+        const currentlyMobile = document.body.classList.contains('mobile-916');
+        if (isSmallOrPortrait !== currentlyMobile) {
+          document.body.classList.toggle('mobile-916', isSmallOrPortrait);
+          updateMobileBtnUi(isSmallOrPortrait);
+        }
+      }
+      clearTimeout(screenResizeTimer);
+      screenResizeTimer = setTimeout(() => {
+        resizeAllCharts();
+      }, 120);
+    }
+
+    window.addEventListener('resize', detectAndApplyScreenSize);
+
+    document.getElementById('mobileModeBtn')?.addEventListener('click', () => {
+      state.manualMobileOverride = true;
+      const isMobile = document.body.classList.toggle('mobile-916');
+      updateMobileBtnUi(isMobile);
       showToast(isMobile ? 'Mode Handphone 9:16 aktif' : 'Mode Desktop aktif', 'info');
       setTimeout(() => {
         window.dispatchEvent(new Event('resize'));
@@ -1389,11 +1888,17 @@
     document.addEventListener('fullscreenchange', updateFullscreenIcons);
 
     // Inisialisasi awal & mulai auto-refresh
+    fetchGlobalCryptoSentiment();
+    setInterval(fetchGlobalCryptoSentiment, 300000); // Perbarui sentimen global tiap 5 menit
     loadCandlesForSlot(0);
     loadTickerAndBooks();
     renderPairList();
+    renderInfoBannerForSlot(0);
+    scheduleNextInfoRotation();
+    detectAndApplyScreenSize();
     setTimeout(resizeAllCharts, 80);
     startAutoRefresh();
+    startInfoRotation();
 
     // ============================================================
     // OBS-STYLE LIVE STREAM CONTROLLER (WebSocket + MediaRecorder)
